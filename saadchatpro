@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saad Chat - Real Messaging Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #25d366;
+            --primary-dark: #1f9c54;
+            --secondary: #075e54;
+            --danger: #ff4757;
+            --bg-light: #ffffff;
+            --bg-dark: #0a0e27;
+            --bg-secondary-light: #f0f0f0;
+            --bg-secondary-dark: #1a1f3a;
+            --text-light: #111111;
+            --text-dark: #e0e0e0;
+            --text-muted: #999;
+            --border-light: #e0e0e0;
+            --border-dark: #2a3050;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-light);
+            overflow: hidden;
+        }
+
+        body.dark-mode {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        /* ==================== MODAL ==================== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: var(--bg-light);
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        body.dark-mode .modal-content {
+            background: var(--bg-secondary-dark);
+        }
+
+        .modal-header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .modal-header h2 {
+            color: var(--text-light);
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        body.dark-mode .modal-header h2 {
+            color: var(--text-dark);
+        }
+
+        .modal-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        body.dark-mode .form-group label {
+            color: var(--text-dark);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 14px;
+            background: var(--bg-secondary-light);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        body.dark-mode .form-group input {
+            background: var(--border-dark);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+        }
+
+        .form-toggle {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .form-toggle a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .form-toggle a:hover {
+            text-decoration: underline;
+        }
+
+        /* ==================== CONTAINER ==================== */
+        .container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: 360px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-light);
+            background: var(--bg-light);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        body.dark-mode .sidebar {
+            background: var(--bg-secondary-dark);
+            border-right-color: var(--border-dark);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        body.dark-mode .header {
+            background: var(--bg-secondary-dark);
+            border-bottom-color: var(--border-dark);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 4px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            padding: 8px 10px;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-light);
+            transition: all 0.2s ease;
+        }
+
+        body.dark-mode .icon-btn {
+            color: var(--text-dark);
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-secondary-light);
+        }
+
+        body.dark-mode .icon-btn:hover {
+            background: var(--border-dark);
+        }
+
+        /* ==================== SEARCH ==================== */
+        .search-container {
+            padding: 8px 12px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            font-size: 14px;
+            background: var(--bg-secondary-light);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body.dark-mode .search-box {
+            background: var(--border-dark);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .search-box::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* ==================== USERS LIST ==================== */
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 8px;
+            margin: 0 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .user-item:hover {
+            background: var(--bg-secondary-light);
+        }
+
+        body.dark-mode .user-item:hover {
+            background: var(--border-dark);
+        }
+
+        .user-item.active {
+            background: var(--bg-secondary-light);
+            border-left: 3px solid var(--primary);
+            padding-left: 5px;
+        }
+
+        body.dark-mode .user-item.active {
+            background: var(--border-dark);
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 18px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .online-dot {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 14px;
+            height: 14px;
+            background: var(--primary);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+
+        body.dark-mode .online-dot {
+            border-color: var(--bg-secondary-dark);
+        }
+
+        .user-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.dark-mode .user-name {
+            color: var(--text-dark);
+        }
+
+        .user-status {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ==================== CHAT AREA ==================== */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-light);
+        }
+
+        body.dark-mode .chat-area {
+            background: var(--bg-dark);
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        body.dark-mode .chat-header {
+            background: var(--bg-secondary-dark);
+            border-bottom-color: var(--border-dark);
+        }
+
+        .chat-header-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .chat-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 16px;
+        }
+
+        .chat-info h2 {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .chat-info h2 {
+            color: var(--text-dark);
+        }
+
+        .chat-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ==================== MESSAGES ==================== */
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message-group {
+            display: flex;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-group.sent {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 55%;
+            padding: 8px 12px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message-group.received .message-bubble {
+            background: var(--bg-secondary-light);
+            color: var(--text-light);
+            border-bottom-left-radius: 4px;
+        }
+
+        body.dark-mode .message-group.received .message-bubble {
+            background: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .message-group.sent .message-bubble {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            padding: 0 12px;
+        }
+
+        .message-group.sent .message-time {
+            text-align: right;
+        }
+
+        /* ==================== EMPTY STATE ==================== */
+        .no-chat-selected {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            gap: 16px;
+        }
+
+        .empty-icon {
+            font-size: 80px;
+            opacity: 0.8;
+        }
+
+        .empty-text {
+            font-size: 16px;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .empty-text {
+            color: var(--text-dark);
+        }
+
+        /* ==================== INPUT AREA ==================== */
+        .input-area {
+            padding: 12px 16px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg-light);
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        body.dark-mode .input-area {
+            background: var(--bg-secondary-dark);
+            border-top-color: var(--border-dark);
+        }
+
+        .input-wrapper {
+            flex: 1;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border-light);
+            border-radius: 24px;
+            font-size: 14px;
+            background: var(--bg-secondary-light);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            resize: none;
+            max-height: 100px;
+        }
+
+        body.dark-mode .message-input {
+            background: var(--border-dark);
+            border-color: var(--border-dark);
+            color: var(--text-dark);
+        }
+
+        .message-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* ==================== SCROLLBAR ==================== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        body.dark-mode ::-webkit-scrollbar-thumb {
+            background: #555;
+        }
+
+        /* ==================== MOBILE ==================== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: absolute;
+                height: 100vh;
+                z-index: 200;
+                left: -360px;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN/SIGNUP MODAL -->
+    <div class="modal show" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Saad Chat</h2>
+                <p>Real people. Real conversations.</p>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="loginForm">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="loginPhone" placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password">
+                </div>
+                <button class="btn" onclick="handleLogin()">Login</button>
+                <div class="form-toggle">
+                    Don't have account? <a onclick="toggleAuthMode()">Sign up</a>
+                </div>
+            </div>
+
+            <!-- SIGNUP FORM -->
+            <div id="signupForm" style="display: none;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="signupName" placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" id="signupPhone" placeholder="+1 (555) 000-0000">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword" placeholder="Create password">
+                </div>
+                <button class="btn" onclick="handleSignup()">Create Account</button>
+                <div class="form-toggle">
+                    Already have account? <a onclick="toggleAuthMode()">Login</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" id="mainContainer" style="display: none;">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="header">
+                <h1>Saad Chat</h1>
+                <div class="header-icons">
+                    <button class="icon-btn" onclick="toggleTheme()">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                    <button class="icon-btn" onclick="logout()">🚪</button>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    class="search-box" 
+                    id="searchInput" 
+                    placeholder="Search people..."
+                    onkeyup="filterUsers()"
+                >
+            </div>
+
+            <div class="users-list" id="usersList"></div>
+        </div>
+
+        <!-- CHAT AREA -->
+        <div class="chat-area">
+            <div class="chat-header" id="chatHeader" style="display: none;">
+                <div class="chat-header-info">
+                    <div class="chat-avatar" id="chatAvatar">AC</div>
+                    <div class="chat-info">
+                        <h2 id="chatName">User</h2>
+                        <p id="chatStatus">Online 🟢</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="messages" id="messagesList"></div>
+
+            <div class="no-chat-selected" id="noChatSelected">
+                <div class="empty-icon">💬</div>
+                <div class="empty-text">Select a person to start chatting</div>
+            </div>
+
+            <div class="input-area" id="inputArea" style="display: none;">
+                <div class="input-wrapper">
+                    <textarea 
+                        class="message-input" 
+                        id="messageInput" 
+                        placeholder="Type a message..."
+                        onkeydown="handleEnter(event)"
+                        rows="1"
+                    ></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== SAMPLE USERS ====================
+        const sampleUsers = [
+            { id: '2', name: 'Ahmed Khan', phone: '+1-555-0001', avatar: 'AK', status: 'Online' },
+            { id: '3', name: 'Fatima Ali', phone: '+1-555-0002', avatar: 'FA', status: 'Online' },
+            { id: '4', name: 'Muhammad Hassan', phone: '+1-555-0003', avatar: 'MH', status: 'Active 2h ago' },
+            { id: '5', name: 'Zainab Ahmed', phone: '+1-555-0004', avatar: 'ZA', status: 'Online' },
+            { id: '6', name: 'Ali Raza', phone: '+1-555-0005', avatar: 'AR', status: 'Active 30m ago' },
+        ];
+
+        let currentUser = null;
+        let selectedUser = null;
+        const messages = {};
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+        });
+
+        // ==================== AUTHENTICATION ====================
+        function toggleAuthMode() {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+            }
+        }
+
+        function handleLogin() {
+            const phone = document.getElementById('loginPhone').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!phone || !password) {
+                alert('Please enter phone and password');
+                return;
+            }
+
+            currentUser = {
+                id: '1',
+                name: 'You',
+                phone: phone,
+                avatar: phone.substring(0, 1).toUpperCase(),
+                password: password
+            };
+
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            showMainApp();
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('signupName').value.trim();
+            const phone = document.getElementById('signupPhone').value.trim();
+            const password = document.getElementById('signupPassword').value.trim();
+
+            if (!name || !phone || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            currentUser = {
+                id: '1',
+                name: name,
+                phone: phone,
+                avatar: name.substring(0, 1).toUpperCase(),
+                password: password
+            };
+
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            showMainApp();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                localStorage.removeItem('currentUser');
+                selectedUser = null;
+                document.getElementById('mainContainer').style.display = 'none';
+                document.getElementById('authModal').classList.add('show');
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('authModal').classList.remove('show');
+            document.getElementById('mainContainer').style.display = 'flex';
+            renderUsers();
+        }
+
+        // ==================== USER MANAGEMENT ====================
+        function renderUsers() {
+            const list = document.getElementById('usersList');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            list.innerHTML = '';
+
+            sampleUsers.forEach(user => {
+                if (user.name.toLowerCase().includes(search) || user.phone.toLowerCase().includes(search)) {
+                    const div = document.createElement('div');
+                    div.className = 'user-item' + (selectedUser && selectedUser.id === user.id ? ' active' : '');
+                    
+                    div.innerHTML = `
+                        <div class="user-avatar">
+                            ${user.avatar}
+                            <div class="online-dot"></div>
+                        </div>
+                        <div class="user-info">
+                            <div class="user-name">${user.name}</div>
+                            <div class="user-status">${user.status}</div>
+                        </div>
+                    `;
+                    div.onclick = () => selectUser(user);
+                    list.appendChild(div);
+                }
+            });
+        }
+
+        function filterUsers() {
+            renderUsers();
+        }
+
+        function selectUser(user) {
+            selectedUser = user;
+            if (!messages[user.id]) {
+                messages[user.id] = [];
+            }
+
+            renderUsers();
+            renderMessages();
+
+            document.getElementById('noChatSelected').style.display = 'none';
+            document.getElementById('inputArea').style.display = 'flex';
+            document.getElementById('chatHeader').style.display = 'flex';
+
+            document.getElementById('chatAvatar').textContent = user.avatar;
+            document.getElementById('chatName').textContent = user.name;
+            document.getElementById('messageInput').focus();
+        }
+
+        // ==================== MESSAGE MANAGEMENT ====================
+        function renderMessages() {
+            const list = document.getElementById('messagesList');
+            const msgs = messages[selectedUser.id] || [];
+            list.innerHTML = '';
+
+            msgs.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `message-group ${msg.type}`;
+
+                div.innerHTML = `
+                    <div class="message-bubble">${escapeHtml(msg.text)}</div>
+                    <div class="message-time">${msg.time}</div>
+                `;
+                list.appendChild(div);
+            });
+
+            setTimeout(() => {
+                list.scrollTop = list.scrollHeight;
+            }, 50);
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const text = input.value.trim();
+
+            if (!text || !selectedUser) return;
+
+            const now = new Date();
+            const time = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            messages[selectedUser.id].push({
+                type: 'sent',
+                text: text,
+                time: time
+            });
+
+            input.value = '';
+            input.style.height = 'auto';
+            renderMessages();
+
+            // Simulate response after 1 second
+            setTimeout(() => {
+                const responses = [
+                    'Hey! How\'s it going?',
+                    'Thanks for the message!',
+                    'That sounds great!',
+                    'I totally agree!',
+                    'Let me get back to you on that',
+                    'Awesome! 👍',
+                    'See you soon!',
+                    'Perfect timing!',
+                    'Good to hear from you!',
+                    'Thanks for reaching out!'
+                ];
+
+                const reply = responses[Math.floor(Math.random() * responses.length)];
+                const replyTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                messages[selectedUser.id].push({
+                    type: 'received',
+                    text: reply,
+                    time: replyTime
+                });
+
+                renderMessages();
+            }, 1000);
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // ==================== THEME ====================
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        function loadTheme() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('themeIcon').textContent = '☀️';
+            }
+        }
+
+        // ==================== UTILITIES ====================
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Auto resize textarea
+        document.addEventListener('DOMContentLoaded', () => {
+            const textarea = document.getElementById('messageInput');
+            if (textarea) {
+                textarea.addEventListener('input', function() {
+                    this.style.height = 'auto';
+                    this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
